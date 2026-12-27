@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AIOps Monitor{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">A</span><div><b>AIOps</b><small>MONITOR</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">▦ &nbsp; Dashboard</a>
+  <a href="{{ url_for('dashboard') }}#live-logs">▤ &nbsp; Live Logs</a>
+  <a href="{{ url_for('dashboard') }}#incidents">◉ &nbsp; Incidents</a>
+  <a href="{{ url_for('alerts') }}" class="{% if request.endpoint == 'alerts' %}active{% endif %}">♧ &nbsp; Alerts</a>
+  <a href="{{ url_for('analytics') }}" class="{% if request.endpoint == 'analytics' %}active{% endif %}">▥ &nbsp; Analytics</a>
+  <div class="sidebar-bottom"><div class="user-chip"><span class="avatar">{{ session.get('username','U')[:1]|upper }}</span><div><b>{{ session.get('username') }}</b><small>Signed in</small></div></div><a href="{{ url_for('logout') }}">↪ &nbsp; Logout</a></div>
+</aside>
+{% endif %}
+<main class="{% if session.get('user_id') %}main{% else %}auth-main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body></html>

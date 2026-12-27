@@ -1,0 +1,16 @@
+[Unit]
+Description=AIOps Monitor log collection agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aiops-monitor
+EnvironmentFile=/opt/aiops-monitor/agent.env
+ExecStart=/opt/aiops-monitor/agent-venv/bin/python /opt/aiops-monitor/agent/log_agent.py
+Restart=always
+RestartSec=10
+User=aiopsagent
+
+[Install]
+WantedBy=multi-user.target

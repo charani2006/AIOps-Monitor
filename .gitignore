@@ -1,0 +1,8 @@
+.env
+venv/
+agent_venv/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.aiops_monitor_offset.json

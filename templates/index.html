@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Dashboard | AIOps Monitor{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">OVERVIEW</p><h1>System Dashboard</h1><p class="muted">Monitor incidents and system health in one place.</p></div><span class="status-pill"><i></i> Monitoring active</span></header>
+<section class="stats-grid">
+  <article class="stat-card"><span>Total incidents</span><strong>{{ stats.total_incidents or 0 }}</strong><small>All recorded incidents</small></article>
+  <article class="stat-card"><span>Errors</span><strong class="red">{{ stats.errors or 0 }}</strong><small>ERROR level</small></article>
+  <article class="stat-card"><span>Warnings</span><strong class="amber">{{ stats.warnings or 0 }}</strong><small>WARNING level</small></article>
+  <article class="stat-card"><span>Alerts generated</span><strong>{{ total_alerts }}</strong><small>Stored notifications</small></article>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Monitored systems</h2><p class="muted">Laptops and servers that have sent logs to this monitor</p></div><span class="count-chip">{{ systems|length }} systems</span></div>
+<div class="table-wrap"><table><thead><tr><th>SYSTEM</th><th>OPERATING SYSTEM</th><th>LAST SEEN</th></tr></thead><tbody>{% for system in systems %}<tr><td>{{ system.system_name }}</td><td>{{ system.operating_system }}</td><td>{{ system.last_seen or 'Waiting for first log' }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No external systems connected yet. Install and configure an agent to begin.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Agent log activity</h2><p class="muted">Latest logs received from monitored systems</p></div></div><div class="table-wrap"><table><thead><tr><th>SYSTEM</th><th>LEVEL</th><th>MESSAGE</th><th>EVENT TIME</th></tr></thead><tbody>{% for item in agent_logs %}<tr><td>{{ item.system_name }}</td><td><span class="level {{ item.log_level|lower }}">{{ item.log_level }}</span></td><td>{{ item.message }}</td><td>{{ item.event_time }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No agent logs received yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Alert threshold</h2><p class="muted">Current limit: {{ threshold }} ERROR/CRITICAL events in 24 hours. Change it under Alerts.</p></div><a class="text-link" href="{{ url_for('alerts') }}">Configure →</a></div></section>
+<section class="panel" id="incidents"><div class="panel-head"><div><h2>Recent incidents</h2><p class="muted">Latest records from your MySQL database</p></div><a class="text-link" href="{{ url_for('alerts') }}">View alerts →</a></div>
+<div class="table-wrap"><table><thead><tr><th>LEVEL</th><th>MESSAGE</th><th>TIME</th><th>STATUS</th></tr></thead><tbody>
+{% for item in incidents %}<tr><td><span class="level {{ item.log_level|lower }}">{{ item.log_level }}</span></td><td>{{ item.message }}</td><td>{{ item.incident_time }}</td><td>{{ item.status or 'Open' }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No incidents found in the database.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel" id="live-logs"><div class="panel-head"><div><h2>Recent log activity</h2><p class="muted">Latest lines from logs/server.log</p></div></div><div class="terminal">{% for line in latest_logs %}<div>{{ line }}</div>{% else %}<div>No log file entries found.</div>{% endfor %}</div></section>
+{% endblock %}
